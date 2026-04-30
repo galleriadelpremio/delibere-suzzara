@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+{% block title %}Delibera Prestito – Suzzara{% endblock %}
+{% block content %}
+
+<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+  <a href="/" style="font-size:13px;color:#888;">← Home</a>
+  <h1 style="font-size:20px;font-weight:600;">Delibera di Giunta – Prestito opere</h1>
+</div>
+
+<!-- RICHIEDENTE -->
+<div class="card">
+  <div class="card-title">Richiedente</div>
+  <div class="row col2">
+    <div class="field">
+      <label>Ente richiedente *</label>
+      <input type="text" id="ente" placeholder="es. Comune di Borgo Valbelluna">
+    </div>
+    <div class="field">
+      <label>Co-organizzatore (se presente)</label>
+      <input type="text" id="coorganizzatore" placeholder="es. ArtDolomites APS">
+    </div>
+  </div>
+  <div class="row col3" style="margin-top:0">
+    <div class="field">
+      <label>N. Prot. richiesta *</label>
+      <input type="text" id="prot_richiesta" placeholder="es. 26768">
+    </div>
+    <div class="field">
+      <label>Data prot. richiesta *</label>
+      <input type="text" id="data_prot_richiesta" placeholder="gg/mm/aaaa">
+    </div>
+    <div class="field">
+      <label>N. Prot. accettazione condizioni *</label>
+      <input type="text" id="prot_accettazione" placeholder="es. 44851">
+    </div>
+  </div>
+  <div class="row col3">
+    <div class="field">
+      <label>Data prot. accettazione *</label>
+      <input type="text" id="data_prot_accettazione" placeholder="gg/mm/aaaa">
+    </div>
+    <div class="field">
+      <label>N. Prot. Soprintendenza *</label>
+      <input type="text" id="prot_soprintendenza" placeholder="es. 45070">
+    </div>
+    <div class="field">
+      <label>Data prot. Soprintendenza *</label>
+      <input type="text" id="data_prot_soprintendenza" placeholder="gg/mm/aaaa">
+    </div>
+  </div>
+</div>
+
+<!-- MOSTRA -->
+<div class="card">
+  <div class="card-title">Mostra</div>
+  <div class="row col1">
+    <div class="field">
+      <label>Titolo della mostra *</label>
+      <input type="text" id="titolo_mostra" placeholder='es. "Il lavoro dipinto"'>
+    </div>
+  </div>
+  <div class="row col2">
+    <div class="field">
+      <label>Curatore/i</label>
+      <input type="text" id="curatore" placeholder="es. Stefano Cecchetto">
+    </div>
+    <div class="field">
+      <label>Contesto / evento cornice (se presente)</label>
+      <input type="text" id="contesto" placeholder="es. Olimpiadi Invernali Milano-Cortina 2026">
+    </div>
+  </div>
+  <div class="row col2">
+    <div class="field">
+      <label>Data apertura *</label>
+      <input type="text" id="data_apertura" placeholder="gg/mm/aaaa">
+    </div>
+    <div class="field">
+      <label>Data chiusura *</label>
+      <input type="text" id="data_chiusura" placeholder="gg/mm/aaaa">
+    </div>
+  </div>
+  <div class="row col1">
+    <div class="field">
+      <label>Sede espositiva (luogo completo) *</label>
+      <input type="text" id="luogo_esposizione" placeholder="es. Palazzo delle Contesse, Piazza Papa Luciani 7, 32026 Mel di Borgo Valbelluna (BL)">
+    </div>
+  </div>
+  <div class="row col1">
+    <div class="field">
+      <label>Ditta trasporti</label>
+      <input type="text" id="ditta_trasporti" placeholder="es. Demarco Roberto &amp; C. SNC">
+    </div>
+  </div>
+</div>
+
+<!-- OPERE -->
+<div class="card">
+  <div class="card-title">Opere da prestare</div>
+  <div id="opere-container"></div>
+  <button class="btn-add" onclick="aggiungiOpera()">+ Aggiungi opera</button>
+</div>
+
+<!-- AZIONI -->
+<div class="actions">
+  <button class="btn btn-primary" onclick="genera()">⬇ Genera e scarica .docx</button>
+  <span id="msg-errore" style="color:#b5000e;font-size:13px;display:none;"></span>
+</div>
+
+<script>
+let operaId = 0;
+
+function aggiungiOpera() {
+  operaId++;
+  const id = operaId;
+  const div = document.createElement('div');
+  div.className = 'opera-box';
+  div.id = 'opera-box-' + id;
+  div.innerHTML = `
+    <div class="opera-box-header">
+      <span>Opera ${id}</span>
+      <button class="btn btn-danger" onclick="rimuoviOpera(${id})">Rimuovi</button>
+    </div>
+    <div class="section-sub">Cerca nel catalogo</div>
+    <div class="autocomplete-wrap" style="margin-bottom:12px;">
+      <input type="text" id="cerca-${id}" placeholder="Digita artista o titolo…"
+             oninput="cercaOpera(${id})" onkeydown="navAutocomplete(event,${id})"
+             autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid #d0cdc5;border-radius:5px;font-size:14px;outline:none;">
+      <div class="autocomplete-list" id="lista-${id}" style="display:none;"></div>
+    </div>
+    <div class="section-sub">Dati opera</div>
+    <div class="row col2">
+      <div class="field"><label>Artista *</label>
+        <input type="text" id="artista-${id}" placeholder="es. Renato Guttuso"></div>
+      <div class="field"><label>Titolo</label>
+        <input type="text" id="titolo-${id}" placeholder='es. "Boscaiolo"'></div>
+    </div>
+    <div class="row col3">
+      <div class="field"><label>Anno</label>
+        <input type="text" id="anno-${id}" placeholder="es. 1950"></div>
+      <div class="field"><label>Tecnica</label>
+        <input type="text" id="tecnica-${id}" placeholder="es. olio su tela"></div>
+      <div class="field"><label>Misure (in cm)</label>
+        <input type="text" id="misure-${id}" placeholder="es. cm 93x73,8"></div>
+    </div>
+    <div class="row col2">
+      <div class="field"><label>N. inventario</label>
+        <input type="text" id="inv-${id}" placeholder="es. 213"></div>
+      <div class="field"><label>Valore assicurativo (€) *</label>
+        <input type="text" id="valore_assicurativo-${id}" placeholder="es. 90.000"></div>
+    </div>`;
+  document.getElementById('opere-container').appendChild(div);
+}
+
+function rimuoviOpera(id) {
+  const el = document.getElementById('opera-box-' + id);
+  if (el) el.remove();
+}
+
+let debounce = {};
+function cercaOpera(id) {
+  clearTimeout(debounce[id]);
+  debounce[id] = setTimeout(async () => {
+    const q = document.getElementById('cerca-' + id).value;
+    if (q.length < 2) { chiudiLista(id); return; }
+    const res = await fetch('/api/cerca-opera?q=' + encodeURIComponent(q));
+    const dati = await res.json();
+    mostraLista(id, dati);
+  }, 250);
+}
+
+function mostraLista(id, dati) {
+  const lista = document.getElementById('lista-' + id);
+  if (!dati.length) { lista.style.display = 'none'; return; }
+  lista.innerHTML = dati.map((o, i) =>
+    `<div class="autocomplete-item" data-idx="${i}" onclick="selezionaOpera(${id}, ${JSON.stringify(o).replace(/"/g,'&quot;')})">
+      <strong>${o.artista}</strong>${o.inv ? '<span class="inv">inv. ' + o.inv + '</span>' : ''}
+      <span class="titolo">${o.titolo || ''}${o.anno ? ', ' + o.anno : ''}${o.tecnica ? ' – ' + o.tecnica : ''}</span>
+    </div>`
+  ).join('');
+  lista.style.display = 'block';
+  lista._dati = dati;
+  lista._sel = -1;
+}
+
+function navAutocomplete(e, id) {
+  const lista = document.getElementById('lista-' + id);
+  const items = lista.querySelectorAll('.autocomplete-item');
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') {
+    lista._sel = Math.min(lista._sel + 1, items.length - 1);
+  } else if (e.key === 'ArrowUp') {
+    lista._sel = Math.max(lista._sel - 1, 0);
+  } else if (e.key === 'Enter' && lista._sel >= 0) {
+    e.preventDefault();
+    selezionaOpera(id, lista._dati[lista._sel]);
+    return;
+  } else if (e.key === 'Escape') {
+    chiudiLista(id); return;
+  } else return;
+  items.forEach((el, i) => el.classList.toggle('selected', i === lista._sel));
+}
+
+function selezionaOpera(id, o) {
+  document.getElementById('artista-' + id).value  = o.artista  || '';
+  document.getElementById('titolo-' + id).value   = o.titolo   || '';
+  document.getElementById('anno-' + id).value     = o.anno     || '';
+  document.getElementById('tecnica-' + id).value  = o.tecnica  || '';
+  document.getElementById('misure-' + id).value   = o.misure   || '';
+  document.getElementById('inv-' + id).value      = o.inv      || '';
+  document.getElementById('valore_assicurativo-' + id).value = o.valore || '';
+  document.getElementById('cerca-' + id).value = o.artista + (o.titolo ? ' – ' + o.titolo : '');
+  chiudiLista(id);
+}
+
+function chiudiLista(id) {
+  const lista = document.getElementById('lista-' + id);
+  if (lista) lista.style.display = 'none';
+}
+
+document.addEventListener('click', e => {
+  document.querySelectorAll('.autocomplete-list').forEach(l => {
+    if (!l.contains(e.target)) l.style.display = 'none';
+  });
+});
+
+function v(id) { return (document.getElementById(id) || {}).value || ''; }
+
+function errore(msg) {
+  const el = document.getElementById('msg-errore');
+  el.textContent = msg;
+  el.style.display = msg ? 'inline' : 'none';
+}
+
+async function genera() {
+  errore('');
+  // Validazione campi obbligatori
+  const obbligatori = [
+    ['ente','Ente richiedente'],['prot_richiesta','N. Prot. richiesta'],
+    ['data_prot_richiesta','Data prot. richiesta'],['prot_accettazione','N. Prot. accettazione'],
+    ['data_prot_accettazione','Data prot. accettazione'],
+    ['prot_soprintendenza','N. Prot. Soprintendenza'],['data_prot_soprintendenza','Data prot. Soprintendenza'],
+    ['titolo_mostra','Titolo mostra'],['data_apertura','Data apertura'],
+    ['data_chiusura','Data chiusura'],['luogo_esposizione','Sede espositiva'],
+  ];
+  for (const [id, label] of obbligatori) {
+    if (!v(id).trim()) { errore('Campo obbligatorio mancante: ' + label); return; }
+  }
+
+  // Raccolta opere
+  const boxes = document.querySelectorAll('.opera-box');
+  if (!boxes.length) { errore('Aggiungi almeno un\'opera.'); return; }
+  const opere = [];
+  for (const box of boxes) {
+    const id = box.id.replace('opera-box-', '');
+    const artista = (document.getElementById('artista-' + id) || {}).value || '';
+    if (!artista.trim()) { errore('Inserisci il nome dell\'artista per tutte le opere.'); return; }
+    const val_ass = (document.getElementById('valore_assicurativo-' + id) || {}).value || '';
+    if (!val_ass.trim()) { errore('Inserisci il valore assicurativo per tutte le opere.'); return; }
+    opere.push({
+      artista,
+      titolo:  (document.getElementById('titolo-' + id)  || {}).value || '',
+      anno:    (document.getElementById('anno-' + id)    || {}).value || '',
+      tecnica: (document.getElementById('tecnica-' + id) || {}).value || '',
+      misure:  (document.getElementById('misure-' + id)  || {}).value || '',
+      inv:     (document.getElementById('inv-' + id)     || {}).value || '',
+      valore_assicurativo: val_ass,
+    });
+  }
+
+  const payload = {
+    ente: v('ente'), coorganizzatore: v('coorganizzatore'),
+    prot_richiesta: v('prot_richiesta'), data_prot_richiesta: v('data_prot_richiesta'),
+    prot_accettazione: v('prot_accettazione'), data_prot_accettazione: v('data_prot_accettazione'),
+    prot_soprintendenza: v('prot_soprintendenza'), data_prot_soprintendenza: v('data_prot_soprintendenza'),
+    titolo_mostra: v('titolo_mostra'), curatore: v('curatore'), contesto: v('contesto'),
+    data_apertura: v('data_apertura'), data_chiusura: v('data_chiusura'),
+    luogo_esposizione: v('luogo_esposizione'), ditta_trasporti: v('ditta_trasporti'),
+    opere,
+  };
+
+  const btn = document.querySelector('.btn-primary');
+  btn.textContent = 'Generazione in corso…';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/genera/prestito', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) { errore('Errore nella generazione del documento.'); return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = res.headers.get('Content-Disposition')?.split('filename=')[1] || 'delibera_prestito.docx';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) {
+    errore('Errore di rete: ' + e.message);
+  } finally {
+    btn.textContent = '⬇ Genera e scarica .docx';
+    btn.disabled = false;
+  }
+}
+
+// Aggiungi subito una prima opera vuota
+aggiungiOpera();
+</script>
+{% endblock %}

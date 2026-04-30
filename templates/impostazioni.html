@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Impostazioni — Delibere Suzzara{% endblock %}
+
+{% block extra_head %}
+<style>
+  .config-section { margin-bottom: 1.5rem; }
+  .config-section .nota {
+    font-size: 12px; color: #E30513; background: #fff5f5;
+    border-left: 3px solid #E30513; padding: .4rem .75rem;
+    border-radius: 0 4px 4px 0; margin-bottom: .75rem;
+  }
+  .saved-msg { display:none; color: #2a7a2a; font-size: 13px;
+    background: #f0fff0; border: 1px solid #b2d8b2;
+    padding: .5rem 1rem; border-radius: 6px; margin-top: .75rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; align-items:center; gap:.75rem; margin-bottom:1.25rem;">
+  <a href="{{ url_for('index') }}" style="color:#999; font-size:13px;">← Home</a>
+  <h1 style="font-size:20px; font-weight:700;">Impostazioni — Variabili periodiche</h1>
+</div>
+
+<p style="font-size:14px; color:#666; margin-bottom:1.5rem;">
+  Questi valori vengono usati automaticamente da tutti i documenti generati.
+  Aggiornali quando cambiano (dirigente, bilancio, ciclo Premio).
+</p>
+
+<form id="form-config">
+
+<!-- PROVVEDIMENTO SINDACALE -->
+<div class="card config-section">
+  <h2>Provvedimento sindacale — Dirigente ad interim</h2>
+  <div class="nota">⚠ Aggiornare circa 2 volte l'anno quando cambia la nomina</div>
+  <div class="field-row col2">
+    <div class="field">
+      <label>Prot. nomina</label>
+      <input type="text" id="prov_prot" value="{{ cfg.provvedimento_sindacale.prot }}">
+    </div>
+    <div class="field">
+      <label>Data nomina</label>
+      <input type="text" id="prov_data" value="{{ cfg.provvedimento_sindacale.data }}"
+             placeholder="es. 26/08/2025">
+    </div>
+  </div>
+</div>
+
+<!-- DUP / PEG / BILANCIO -->
+<div class="card config-section">
+  <h2>DUP, PEG e anno di bilancio</h2>
+  <div class="nota">⚠ Aggiornare a inizio anno con l'approvazione del nuovo bilancio</div>
+  <div class="field-row col2">
+    <div class="field">
+      <label>DUP — n. delibera C.C.</label>
+      <input type="text" id="dup_n" value="{{ cfg.dup_peg.dup_n }}">
+    </div>
+    <div class="field">
+      <label>DUP — data</label>
+      <input type="text" id="dup_data" value="{{ cfg.dup_peg.dup_data }}">
+    </div>
+  </div>
+  <div class="field-row col2" style="margin-top:.75rem;">
+    <div class="field">
+      <label>PEG — n. delibera G.C.</label>
+      <input type="text" id="peg_n" value="{{ cfg.dup_peg.peg_n }}">
+    </div>
+    <div class="field">
+      <label>PEG — data</label>
+      <input type="text" id="peg_data" value="{{ cfg.dup_peg.peg_data }}">
+    </div>
+  </div>
+  <div class="field-row col2" style="margin-top:.75rem;">
+    <div class="field">
+      <label>Anno di bilancio corrente</label>
+      <input type="text" id="anno_bilancio" value="{{ cfg.dup_peg.anno_bilancio }}">
+    </div>
+    <div class="field">
+      <label>Triennio</label>
+      <input type="text" id="triennio" value="{{ cfg.dup_peg.triennio }}"
+             placeholder="es. 2025-2027">
+    </div>
+  </div>
+</div>
+
+<!-- DELIBERA ANNUALE SERVIZI -->
+<div class="card config-section">
+  <h2>Delibera annuale di riferimento — Acquisto servizi Premio</h2>
+  <div class="nota">⚠ Aggiornare a inizio ciclo Premio con approvazione nuove norme di partecipazione</div>
+  <div class="field-row col2">
+    <div class="field">
+      <label>N. delibera G.C.</label>
+      <input type="text" id="dg_servizi_n" value="{{ cfg.delibera_annuale_servizi.n }}">
+    </div>
+    <div class="field">
+      <label>Data delibera</label>
+      <input type="text" id="dg_servizi_data" value="{{ cfg.delibera_annuale_servizi.data }}">
+    </div>
+  </div>
+  <div class="field-row col1" style="margin-top:.75rem;">
+    <div class="field">
+      <label>Oggetto delibera</label>
+      <input type="text" id="dg_servizi_oggetto" value="{{ cfg.delibera_annuale_servizi.oggetto }}">
+    </div>
+  </div>
+  <div class="field-row col3" style="margin-top:.75rem;">
+    <div class="field">
+      <label>Prot. ricezione 1</label>
+      <input type="text" id="dg_servizi_prot1" value="{{ cfg.delibera_annuale_servizi.prot_ricezione_1 }}">
+    </div>
+    <div class="field">
+      <label>Prot. ricezione 2</label>
+      <input type="text" id="dg_servizi_prot2" value="{{ cfg.delibera_annuale_servizi.prot_ricezione_2 }}">
+    </div>
+    <div class="field">
+      <label>Data ricezione</label>
+      <input type="text" id="dg_servizi_data_ric" value="{{ cfg.delibera_annuale_servizi.data_ricezione }}">
+    </div>
+  </div>
+</div>
+
+<!-- VALORI STABILI -->
+<div class="card config-section">
+  <h2>Riferimenti stabili</h2>
+  <div class="nota" style="border-color:#aaa; background:#f9f9f9; color:#555;">
+    Modificare solo se vengono adottati nuovi atti
+  </div>
+  <div class="field-row col2">
+    <div class="field">
+      <label>Determina condizioni generali prestito — n.</label>
+      <input type="text" id="det_cond_n" value="{{ cfg.determina_condizioni_prestito.n }}">
+    </div>
+    <div class="field">
+      <label>Data</label>
+      <input type="text" id="det_cond_data" value="{{ cfg.determina_condizioni_prestito.data }}">
+    </div>
+  </div>
+  <div class="field-row col2" style="margin-top:.75rem;">
+    <div class="field">
+      <label>Regolamento Museo — n. delibera C.C.</label>
+      <input type="text" id="reg_n" value="{{ cfg.regolamento_museo.delibera_cc_n }}">
+    </div>
+    <div class="field">
+      <label>Data</label>
+      <input type="text" id="reg_data" value="{{ cfg.regolamento_museo.delibera_cc_data }}">
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <button type="button" class="btn btn-primary" onclick="salvaConfig()">Salva impostazioni</button>
+</div>
+<div class="saved-msg" id="saved-msg">✓ Impostazioni salvate correttamente.</div>
+</form>
+
+<script>
+async function salvaConfig() {
+  const payload = {
+    provvedimento_sindacale: {
+      prot: document.getElementById('prov_prot').value.trim(),
+      data: document.getElementById('prov_data').value.trim(),
+      nota: "Aggiornare quando cambia il dirigente ad interim (circa 2 volte l'anno)"
+    },
+    dup_peg: {
+      dup_n:        document.getElementById('dup_n').value.trim(),
+      dup_data:     document.getElementById('dup_data').value.trim(),
+      peg_n:        document.getElementById('peg_n').value.trim(),
+      peg_data:     document.getElementById('peg_data').value.trim(),
+      anno_bilancio:document.getElementById('anno_bilancio').value.trim(),
+      triennio:     document.getElementById('triennio').value.trim(),
+      nota: "Aggiornare a inizio anno con approvazione nuovo bilancio"
+    },
+    delibera_annuale_servizi: {
+      n:               document.getElementById('dg_servizi_n').value.trim(),
+      data:            document.getElementById('dg_servizi_data').value.trim(),
+      oggetto:         document.getElementById('dg_servizi_oggetto').value.trim(),
+      prot_ricezione_1:document.getElementById('dg_servizi_prot1').value.trim(),
+      prot_ricezione_2:document.getElementById('dg_servizi_prot2').value.trim(),
+      data_ricezione:  document.getElementById('dg_servizi_data_ric').value.trim(),
+      nota: "Aggiornare a inizio ciclo Premio con approvazione nuove norme di partecipazione"
+    },
+    determina_condizioni_prestito: {
+      n:    document.getElementById('det_cond_n').value.trim(),
+      data: document.getElementById('det_cond_data').value.trim(),
+      nota: "Aggiornare solo se viene adottato un nuovo schema di contratto"
+    },
+    regolamento_museo: {
+      delibera_cc_n:    document.getElementById('reg_n').value.trim(),
+      delibera_cc_data: document.getElementById('reg_data').value.trim(),
+      nota: "Aggiornare solo se il Regolamento viene modificato"
+    }
+  };
+
+  try {
+    const res = await fetch('/impostazioni/salva', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      const msg = document.getElementById('saved-msg');
+      msg.style.display = 'block';
+      setTimeout(() => msg.style.display = 'none', 3000);
+    } else {
+      alert('Errore nel salvataggio.');
+    }
+  } catch(e) {
+    alert('Errore di rete: ' + e.message);
+  }
+}
+</script>
+{% endblock %}

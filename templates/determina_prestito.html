@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block title %}Determinazione Prestito{% endblock %}
+
+{% block extra_head %}
+<style>
+  .opera-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .5rem; }
+  .opera-field-grid .col1 { grid-column: 1 / -1; }
+  .opera-field-grid input { font-size: 13px; }
+  .opera-field-grid label { font-size: 11px; }
+  .toggle-row { display: flex; align-items: center; gap: .75rem; margin-top: .5rem; }
+  .toggle-row input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }
+  .toggle-row label { font-size: 13px; color: var(--gray-600); cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  #sopri-fields { margin-top: .75rem; display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; align-items:center; gap:.75rem; margin-bottom:1.25rem;">
+  <a href="{{ url_for('index') }}" style="color:#999; font-size:13px;">← Home</a>
+  <h1 style="font-size:20px; font-weight:700;">Determinazione — Prestito opere d'arte</h1>
+</div>
+
+<form id="form-det">
+
+<!-- SEZIONE: RIFERIMENTO DELIBERA -->
+<div class="card">
+  <h2>Riferimento delibera di Giunta</h2>
+  <div class="field-row col2">
+    <div class="field">
+      <label>N. delibera *</label>
+      <input type="text" id="n_delibera" placeholder="es. 242">
+    </div>
+    <div class="field">
+      <label>Data delibera *</label>
+      <input type="text" id="data_delibera" placeholder="es. 03/12/2025">
+    </div>
+  </div>
+</div>
+
+<!-- SEZIONE: ENTE RICHIEDENTE -->
+<div class="card">
+  <h2>Ente richiedente</h2>
+  <div class="field-row col2">
+    <div class="field">
+      <label>Ente richiedente *</label>
+      <input type="text" id="ente_richiedente" placeholder="es. Comune di Borgo Valbelluna">
+    </div>
+    <div class="field">
+      <label>Co-organizzatore</label>
+      <input type="text" id="coorg" placeholder="es. ArtDolomites APS">
+      <span class="hint">Lasciare vuoto se non presente</span>
+    </div>
+  </div>
+  <div class="field-row col2" style="margin-top:.75rem;">
+    <div class="field">
+      <label>Prot. richiesta n. *</label>
+      <input type="text" id="prot_richiesta" placeholder="es. 26768">
+    </div>
+    <div class="field">
+      <label>Data prot. *</label>
+      <input type="text" id="data_prot_richiesta" placeholder="es. 21-05-2025">
+    </div>
+  </div>
+</div>
+
+<!-- SEZIONE: MOSTRA -->
+<div class="card">
+  <h2>Mostra</h2>
+  <div class="field-row col1">
+    <div class="field">
+      <label>Titolo della mostra *</label>
+      <input type="text" id="titolo_mostra" placeholder="es. Il lavoro dipinto. La forza lavoro nell'arte tra Ottocento e Novecento">
+    </div>
+  </div>
+  <div class="field-row col2" style="margin-top:.75rem;">
+    <div class="field">
+      <label>Curatore/i</label>
+      <input type="text" id="curatore" placeholder="es. Stefano Cecchetto">
+    </div>
+    <div class="field">
+      <label>Contesto / manifestazione</label>
+      <input type="text" id="contesto" placeholder="es. Olimpiadi Invernali Milano-Cortina">
+      <span class="hint">Lasciare vuoto se non applicabile</span>
+    </div>
+  </div>
+  <div class="field-row col1" style="margin-top:.75rem;">
+    <div class="field">
+      <label>Sede espositiva *</label>
+      <input type="text" id="luogo" placeholder="es. Palazzo delle Contesse, Piazza Papa Luciani 7, 32026 Mel di Borgo Valbelluna (BL)">
+    </div>
+  </div>
+  <div class="field-row col2" style="margin-top:.75rem;">
+    <div class="field">
+      <label>Data apertura *</label>
+      <input type="text" id="data_apertura" placeholder="es. 27 febbraio 2026">
+    </div>
+    <div class="field">
+      <label>Data chiusura *</label>
+      <input type="text" id="data_chiusura" placeholder="es. 10 maggio 2026">
+    </div>
+  </div>
+  <div class="field-row col1" style="margin-top:.75rem;">
+    <div class="field">
+      <label>Ditta trasporti *</label>
+      <input type="text" id="trasporti" placeholder="es. Demarco Roberto & C. SNC">
+    </div>
+  </div>
+</div>
+
+<!-- SEZIONE: SOPRINTENDENZA -->
+<div class="card">
+  <h2>Autorizzazione Soprintendenza</h2>
+  <div class="toggle-row">
+    <input type="checkbox" id="sopri_ricevuta" onchange="toggleSopri(this)">
+    <label for="sopri_ricevuta">Autorizzazione già ricevuta dalla Soprintendenza</label>
+  </div>
+  <div id="sopri-fields">
+    <div class="field-row col2" style="margin-top:.75rem;">
+      <div class="field">
+        <label>Prot. autorizzazione Soprintendenza</label>
+        <input type="text" id="prot_soprintendenza" placeholder="es. 45070">
+      </div>
+      <div class="field">
+        <label>Data prot.</label>
+        <input type="text" id="data_prot_soprintendenza" placeholder="es. 19-11-2025">
+      </div>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:.5rem;">
+    Se non ancora ricevuta, il testo indicherà che si è in attesa dell'autorizzazione.
+  </p>
+</div>
+
+<!-- SEZIONE: OPERE -->
+<div class="card">
+  <h2>Opere</h2>
+  <div class="field-row col1" style="margin-bottom:1rem;">
+    <div class="field">
+      <label>Cerca nel catalogo</label>
+      <div class="autocomplete-wrap">
+        <input type="text" id="cerca-opera" autocomplete="off"
+          placeholder="Digita artista, titolo o n. inventario…">
+        <ul class="autocomplete-list" id="autocomplete-list" style="display:none;"></ul>
+      </div>
+      <span class="hint">Seleziona dal catalogo oppure aggiungi manualmente.</span>
+    </div>
+  </div>
+  <div id="opere-container"></div>
+  <button type="button" class="btn-add" onclick="aggiungiOperaVuota()">+ Aggiungi opera manualmente</button>
+</div>
+
+<div class="actions">
+  <button type="button" class="btn btn-primary" onclick="generaDocumento()">Genera determinazione .docx</button>
+  <button type="button" class="btn btn-secondary" onclick="resetForm()">Cancella tutto</button>
+</div>
+</form>
+
+<script>
+// ── Soprintendenza toggle ─────────────────────────────────────────────────
+function toggleSopri(cb) {
+  document.getElementById('sopri-fields').style.display = cb.checked ? 'block' : 'none';
+}
+
+// ── Opere ─────────────────────────────────────────────────────────────────
+let opere = [];
+
+function renderOpere() {
+  const c = document.getElementById('opere-container');
+  c.innerHTML = '';
+  opere.forEach((o, idx) => {
+    const card = document.createElement('div');
+    card.className = 'opera-card';
+    card.innerHTML = `
+      <div class="opera-label">Opera ${idx + 1}</div>
+      <button type="button" class="remove-opera" onclick="rimuoviOpera(${idx})">×</button>
+      <div class="opera-field-grid">
+        <div class="field col1"><label>Artista</label>
+          <input type="text" value="${esc(o.artista)}" oninput="opere[${idx}].artista=this.value"></div>
+        <div class="field col1"><label>Titolo</label>
+          <input type="text" value="${esc(o.titolo)}" oninput="opere[${idx}].titolo=this.value"></div>
+        <div class="field"><label>Anno</label>
+          <input type="text" value="${esc(o.anno)}" oninput="opere[${idx}].anno=this.value"></div>
+        <div class="field"><label>Tecnica</label>
+          <input type="text" value="${esc(o.tecnica)}" oninput="opere[${idx}].tecnica=this.value"></div>
+        <div class="field"><label>Misure</label>
+          <input type="text" value="${esc(o.misure)}" oninput="opere[${idx}].misure=this.value"></div>
+        <div class="field"><label>N. inventario</label>
+          <input type="text" value="${esc(o.inv)}" oninput="opere[${idx}].inv=this.value"></div>
+        <div class="field col1"><label>Valore assicurativo (€) — solo cifra</label>
+          <input type="text" value="${esc(o.valore_fmt)}" oninput="opere[${idx}].valore_fmt=this.value" placeholder="es. 90.000"></div>
+      </div>`;
+    c.appendChild(card);
+  });
+}
+
+function aggiungiDaCatalogo(o) {
+  opere.push({ artista:o.artista||'', titolo:o.titolo||'', anno:String(o.anno||''),
+    tecnica:o.tecnica||'', misure:o.misure||'', inv:String(o.inv||''), valore_fmt:o.valore_fmt||'' });
+  renderOpere();
+}
+function aggiungiOperaVuota() {
+  opere.push({ artista:'', titolo:'', anno:'', tecnica:'', misure:'', inv:'', valore_fmt:'' });
+  renderOpere();
+}
+function rimuoviOpera(idx) { opere.splice(idx,1); renderOpere(); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Autocomplete ──────────────────────────────────────────────────────────
+let debTimer;
+const inputCerca = document.getElementById('cerca-opera');
+const lista = document.getElementById('autocomplete-list');
+
+inputCerca.addEventListener('input', function() {
+  clearTimeout(debTimer);
+  const q = this.value.trim();
+  if (q.length < 2) { lista.style.display='none'; return; }
+  debTimer = setTimeout(() => fetchOpere(q), 220);
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.autocomplete-wrap')) lista.style.display='none';
+});
+
+async function fetchOpere(q) {
+  try {
+    const res = await fetch(`/api/cerca-opera?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    lista.innerHTML = '';
+    if (!data.length) { lista.style.display='none'; return; }
+    data.forEach(o => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="artista">${esc(o.artista)}</span>
+        <span class="dettaglio">${esc(o.titolo)}${o.inv ? ', inv. '+o.inv : ''}</span>`;
+      li.addEventListener('click', () => {
+        aggiungiDaCatalogo(o);
+        inputCerca.value='';
+        lista.style.display='none';
+      });
+      lista.appendChild(li);
+    });
+    lista.style.display = 'block';
+  } catch(e) { lista.style.display='none'; }
+}
+
+// ── Genera ────────────────────────────────────────────────────────────────
+async function generaDocumento() {
+  if (!opere.length) { alert("Aggiungi almeno un'opera."); return; }
+
+  const dati = {
+    n_delibera:           document.getElementById('n_delibera').value.trim(),
+    data_delibera:        document.getElementById('data_delibera').value.trim(),
+    ente_richiedente:     document.getElementById('ente_richiedente').value.trim(),
+    coorg:                document.getElementById('coorg').value.trim(),
+    prot_richiesta:       document.getElementById('prot_richiesta').value.trim(),
+    data_prot_richiesta:  document.getElementById('data_prot_richiesta').value.trim(),
+    titolo_mostra:        document.getElementById('titolo_mostra').value.trim(),
+    curatore:             document.getElementById('curatore').value.trim(),
+    contesto:             document.getElementById('contesto').value.trim(),
+    luogo:                document.getElementById('luogo').value.trim(),
+    data_apertura:        document.getElementById('data_apertura').value.trim(),
+    data_chiusura:        document.getElementById('data_chiusura').value.trim(),
+    trasporti:            document.getElementById('trasporti').value.trim(),
+    soprintendenza_ricevuta: document.getElementById('sopri_ricevuta').checked,
+    prot_soprintendenza:  document.getElementById('prot_soprintendenza').value.trim(),
+    data_prot_soprintendenza: document.getElementById('data_prot_soprintendenza').value.trim(),
+    opere: opere,
+  };
+
+  try {
+    const res = await fetch('/genera/determina-prestito', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(dati)
+    });
+    if (!res.ok) { alert('Errore nella generazione del documento.'); return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'determina_prestito.docx';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) { alert('Errore di rete: ' + e.message); }
+}
+
+function resetForm() {
+  if (!confirm('Cancellare tutti i dati?')) return;
+  document.getElementById('form-det').querySelectorAll('input[type=text]').forEach(i => i.value='');
+  document.getElementById('sopri_ricevuta').checked = false;
+  document.getElementById('sopri-fields').style.display = 'none';
+  opere = [];
+  renderOpere();
+}
+
+renderOpere();
+</script>
+{% endblock %}

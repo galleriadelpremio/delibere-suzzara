@@ -1,0 +1,35 @@
+{
+  "provvedimento_sindacale": {
+    "prot": "36057",
+    "data": "26/08/2025",
+    "nota": "Aggiornare quando cambia il dirigente ad interim (circa 2 volte l'anno)"
+  },
+  "dup_peg": {
+    "dup_n": "100",
+    "dup_data": "28/12/2024",
+    "peg_n": "185",
+    "peg_data": "28/12/2024",
+    "anno_bilancio": "2025",
+    "triennio": "2025-2027",
+    "nota": "Aggiornare a inizio anno con approvazione nuovo bilancio"
+  },
+  "delibera_annuale_servizi": {
+    "n": "235",
+    "data": "26/11/2025",
+    "oggetto": "Approvazione delle Norme di partecipazione al 53° Premio Suzzara \"Terra bruciata. L'arte nell'Antropocene\"",
+    "prot_ricezione_1": "47462",
+    "prot_ricezione_2": "47463",
+    "data_ricezione": "12/12/2025",
+    "nota": "Aggiornare a inizio ciclo Premio con approvazione nuove norme di partecipazione"
+  },
+  "determina_condizioni_prestito": {
+    "n": "9/SPER",
+    "data": "11-08-2023",
+    "nota": "Aggiornare solo se viene adottato un nuovo schema di contratto"
+  },
+  "regolamento_museo": {
+    "delibera_cc_n": "72",
+    "delibera_cc_data": "19/12/2003",
+    "nota": "Aggiornare solo se il Regolamento viene modificato"
+  }
+}

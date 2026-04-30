@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Lettera Soprintendenza – Prestito{% endblock %}
+
+{% block extra_head %}
+<style>
+  .opera-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .5rem; }
+  .opera-field-grid .col1 { grid-column: 1 / -1; }
+  .opera-field-grid input { font-size: 13px; }
+  .opera-field-grid label { font-size: 11px; }
+  .allegato-row { display: flex; align-items: center; gap: .5rem; margin-bottom: .3rem; }
+  .allegato-row input { flex: 1; font-size: 13px; }
+  .allegato-row .rm { background: none; border: none; color: #aaa; font-size: 18px;
+    cursor: pointer; line-height: 1; padding: 0; }
+  .allegato-row .rm:hover { color: var(--red); }
+  .allegato-fisso { font-size: 13px; color: var(--gray-600);
+    padding: .3rem 0; border-bottom: 0.5px solid var(--gray-200); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; align-items:center; gap:.75rem; margin-bottom:1.25rem;">
+  <a href="{{ url_for('index') }}" style="color:#999; font-size:13px;">← Home</a>
+  <h1 style="font-size:20px; font-weight:700;">Lettera alla Soprintendenza — Richiesta autorizzazione prestito</h1>
+</div>
+
+<form id="form-sopri">
+<input type="hidden" id="opere_json" value="[]">
+<input type="hidden" id="allegati_json" value="[]">
+
+<!-- SEZIONE: ENTE RICHIEDENTE -->
+<div class="card">
+  <h2>Ente richiedente</h2>
+  <div class="field-row col2">
+    <div class="field">
+      <label>Ente richiedente *</label>
+      <input type="text" id="ente_richiedente" placeholder="es. Comune di Empoli, Musei di Empoli">
+    </div>
+    <div class="field">
+      <label>Prot. richiesta n. *</label>
+      <input type="text" id="prot_ente" placeholder="es. 34114">
+    </div>
+  </div>
+  <div class="field-row col2">
+    <div class="field">
+      <label>Data prot. richiesta *</label>
+      <input type="text" id="data_prot_ente" placeholder="es. 30/07/2025">
+    </div>
+  </div>
+</div>
+
+<!-- SEZIONE: MOSTRA -->
+<div class="card">
+  <h2>Mostra</h2>
+  <div class="field-row col1">
+    <div class="field">
+      <label>Titolo della mostra *</label>
+      <input type="text" id="titolo_mostra" placeholder='es. Provincia Novecento. Arte a Empoli 1925–1960'>
+    </div>
+  </div>
+  <div class="field-row col1">
+    <div class="field">
+      <label>Sede espositiva *</label>
+      <input type="text" id="luogo" placeholder="es. Antico Ospedale San Giuseppe, via Giovanni Boccaccio 16, Empoli (FI)">
+    </div>
+  </div>
+  <div class="field-row col2">
+    <div class="field">
+      <label>Data apertura *</label>
+      <input type="text" id="data_apertura" placeholder="es. 7 novembre 2025">
+    </div>
+    <div class="field">
+      <label>Data chiusura *</label>
+      <input type="text" id="data_chiusura" placeholder="es. 18 febbraio 2026">
+    </div>
+  </div>
+  <div class="field-row col2">
+    <div class="field">
+      <label>Ditta trasporti *</label>
+      <input type="text" id="trasporti" placeholder="es. APICE">
+    </div>
+    <div class="field">
+      <label>Responsabile sicurezza</label>
+      <input type="text" id="responsabile_sicurezza" placeholder="es. ing. Gherardo Centini">
+      <span class="hint">Lasciare vuoto se non ancora definito</span>
+    </div>
+  </div>
+</div>
+
+<!-- SEZIONE: OPERE -->
+<div class="card">
+  <h2>Opere</h2>
+  <div class="field-row col1" style="margin-bottom:1rem;">
+    <div class="field">
+      <label>Cerca nel catalogo</label>
+      <div class="autocomplete-wrap">
+        <input type="text" id="cerca-opera" autocomplete="off"
+          placeholder="Digita artista, titolo o n. inventario…">
+        <ul class="autocomplete-list" id="autocomplete-list" style="display:none;"></ul>
+      </div>
+      <span class="hint">Seleziona dal catalogo oppure aggiungi manualmente.</span>
+    </div>
+  </div>
+  <div id="opere-container"></div>
+  <button type="button" class="btn-add" onclick="aggiungiOperaVuota()">+ Aggiungi opera manualmente</button>
+</div>
+
+<!-- SEZIONE: ALLEGATI -->
+<div class="card">
+  <h2>Allegati</h2>
+  <p style="font-size:13px; color:var(--gray-600); margin-bottom:.75rem;">
+    Gli allegati standard sono già inclusi. Puoi aggiungere eventuali allegati extra.
+  </p>
+  <div id="allegati-fissi" style="margin-bottom:.75rem;">
+    <!-- popolati da JS -->
+  </div>
+  <div id="allegati-extra-container"></div>
+  <button type="button" class="btn-add" onclick="aggiungiAllegato()">+ Aggiungi allegato</button>
+</div>
+
+<!-- SEZIONE: DATA LETTERA -->
+<div class="card">
+  <h2>Data lettera</h2>
+  <div class="field-row col2">
+    <div class="field">
+      <label>Data *</label>
+      <input type="text" id="data_lettera" placeholder="es. 21.10.2025">
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <button type="button" class="btn btn-primary" onclick="generaDocumento()">Genera lettera .docx</button>
+  <button type="button" class="btn btn-secondary" onclick="resetForm()">Cancella tutto</button>
+</div>
+</form>
+
+<script>
+// ── Allegati fissi ────────────────────────────────────────────────────────
+const ALLEGATI_FISSI = [
+  "richiesta di prestito",
+  "progetto scientifico della mostra",
+  "facility report della sede espositiva",
+  "elenco delle opere in mostra",
+  "contratto di prestito (condizioni generali)",
+  "condition report e schede SIRBEC delle opere",
+  "certificato di assicurazione",
+  "polizza assicurativa (condizioni generali)",
+];
+
+(function renderAllegatiFissi() {
+  const c = document.getElementById('allegati-fissi');
+  ALLEGATI_FISSI.forEach(a => {
+    const d = document.createElement('div');
+    d.className = 'allegato-fisso';
+    d.textContent = '– ' + a;
+    c.appendChild(d);
+  });
+})();
+
+let allegatiExtra = [];
+function aggiungiAllegato() {
+  const idx = allegatiExtra.length;
+  allegatiExtra.push('');
+  const row = document.createElement('div');
+  row.className = 'allegato-row';
+  row.id = 'allegato-' + idx;
+  row.innerHTML = `<input type="text" placeholder="es. planimetria della sede" oninput="allegatiExtra[${idx}]=this.value">
+    <button type="button" class="rm" onclick="rimuoviAllegato(${idx})">×</button>`;
+  document.getElementById('allegati-extra-container').appendChild(row);
+}
+function rimuoviAllegato(idx) {
+  const el = document.getElementById('allegato-' + idx);
+  if (el) el.remove();
+  allegatiExtra[idx] = null;
+}
+
+// ── Opere ─────────────────────────────────────────────────────────────────
+let opere = [];
+
+function renderOpere() {
+  const c = document.getElementById('opere-container');
+  c.innerHTML = '';
+  opere.forEach((o, idx) => {
+    const card = document.createElement('div');
+    card.className = 'opera-card';
+    card.innerHTML = `
+      <div class="opera-label">Opera ${idx + 1}</div>
+      <button type="button" class="remove-opera" onclick="rimuoviOpera(${idx})">×</button>
+      <div class="opera-field-grid">
+        <div class="field col1"><label>Artista</label>
+          <input type="text" value="${esc(o.artista)}" oninput="opere[${idx}].artista=this.value" placeholder="Cognome Nome"></div>
+        <div class="field col1"><label>Titolo</label>
+          <input type="text" value="${esc(o.titolo)}" oninput="opere[${idx}].titolo=this.value" placeholder="Titolo dell'opera"></div>
+        <div class="field"><label>Anno</label>
+          <input type="text" value="${esc(o.anno)}" oninput="opere[${idx}].anno=this.value" placeholder="es. 1952"></div>
+        <div class="field"><label>Tecnica</label>
+          <input type="text" value="${esc(o.tecnica)}" oninput="opere[${idx}].tecnica=this.value" placeholder="es. olio su tela"></div>
+        <div class="field"><label>Misure</label>
+          <input type="text" value="${esc(o.misure)}" oninput="opere[${idx}].misure=this.value" placeholder="es. cm 93x74"></div>
+        <div class="field"><label>N. inventario</label>
+          <input type="text" value="${esc(o.inv)}" oninput="opere[${idx}].inv=this.value" placeholder="es. 213"></div>
+        <div class="field col1"><label>Valore assicurativo (€) — solo cifra</label>
+          <input type="text" value="${esc(o.valore_fmt)}" oninput="opere[${idx}].valore_fmt=this.value" placeholder="es. 90.000"></div>
+      </div>`;
+    c.appendChild(card);
+  });
+}
+
+function aggiungiDaCatalogo(o) {
+  opere.push({ artista:o.artista||'', titolo:o.titolo||'', anno:String(o.anno||''),
+    tecnica:o.tecnica||'', misure:o.misure||'', inv:String(o.inv||''), valore_fmt:o.valore_fmt||'' });
+  renderOpere();
+}
+function aggiungiOperaVuota() {
+  opere.push({ artista:'', titolo:'', anno:'', tecnica:'', misure:'', inv:'', valore_fmt:'' });
+  renderOpere();
+}
+function rimuoviOpera(idx) { opere.splice(idx,1); renderOpere(); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Autocomplete ──────────────────────────────────────────────────────────
+let debTimer;
+const inputCerca = document.getElementById('cerca-opera');
+const lista = document.getElementById('autocomplete-list');
+
+inputCerca.addEventListener('input', function() {
+  clearTimeout(debTimer);
+  const q = this.value.trim();
+  if (q.length < 2) { lista.style.display='none'; return; }
+  debTimer = setTimeout(() => fetchOpere(q), 220);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.autocomplete-wrap')) lista.style.display='none'; });
+
+async function fetchOpere(q) {
+  try {
+    const res = await fetch(`/api/cerca-opera?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    lista.innerHTML = '';
+    if (!data.length) { lista.style.display='none'; return; }
+    data.forEach(o => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="artista">${esc(o.artista)}</span>
+        <span class="dettaglio">${esc(o.titolo)}${o.inv ? ', inv. '+o.inv : ''}</span>`;
+      li.addEventListener('click', () => { aggiungiDaCatalogo(o); inputCerca.value=''; lista.style.display='none'; });
+      lista.appendChild(li);
+    });
+    lista.style.display = 'block';
+  } catch(e) { lista.style.display='none'; }
+}
+
+// ── Genera ────────────────────────────────────────────────────────────────
+async function generaDocumento() {
+  if (!opere.length) { alert("Aggiungi almeno un'opera."); return; }
+
+  const dati = {
+    ente_richiedente: document.getElementById('ente_richiedente').value.trim(),
+    prot_ente:        document.getElementById('prot_ente').value.trim(),
+    data_prot_ente:   document.getElementById('data_prot_ente').value.trim(),
+    titolo_mostra:    document.getElementById('titolo_mostra').value.trim(),
+    luogo:            document.getElementById('luogo').value.trim(),
+    data_apertura:    document.getElementById('data_apertura').value.trim(),
+    data_chiusura:    document.getElementById('data_chiusura').value.trim(),
+    trasporti:        document.getElementById('trasporti').value.trim(),
+    responsabile_sicurezza: document.getElementById('responsabile_sicurezza').value.trim(),
+    data_lettera:     document.getElementById('data_lettera').value.trim(),
+    opere:            opere,
+    allegati_extra:   allegatiExtra.filter(Boolean),
+  };
+
+  try {
+    const res = await fetch('/genera/soprintendenza-prestito', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(dati)
+    });
+    if (!res.ok) { alert('Errore nella generazione del documento.'); return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = res.headers.get('Content-Disposition')?.split('filename=')[1]
+      || 'lettera_soprintendenza_prestito.docx';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) { alert('Errore di rete: ' + e.message); }
+}
+
+function resetForm() {
+  if (!confirm('Cancellare tutti i dati?')) return;
+  document.getElementById('form-sopri').querySelectorAll('input').forEach(i => i.value='');
+  opere = []; allegatiExtra = [];
+  renderOpere();
+  document.getElementById('allegati-extra-container').innerHTML = '';
+}
+
+renderOpere();
+</script>
+{% endblock %}

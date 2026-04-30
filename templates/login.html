@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Accesso – Delibere Suzzara{% endblock %}
+{% block content %}
+<div style="max-width:360px;margin:4rem auto;">
+  <div class="card">
+    <div class="card-title" style="text-align:center">Accesso</div>
+    {% if errore %}<p style="color:#b5000e;font-size:13px;margin-bottom:12px;">{{ errore }}</p>{% endif %}
+    <form method="POST" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" autofocus required>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;">Entra</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

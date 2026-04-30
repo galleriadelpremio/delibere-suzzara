@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Delibere Suzzara{% endblock %}</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; }
+  a { color: #b5000e; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topbar { background: #b5000e; color: #fff; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .topbar-title { font-size: 16px; font-weight: 600; letter-spacing: .01em; }
+  .topbar-title span { font-weight: 300; opacity: .8; }
+  .topbar-logout { font-size: 13px; color: rgba(255,255,255,.8); cursor: pointer; background: none; border: none; }
+  .topbar-logout:hover { color: #fff; }
+
+  .container { max-width: 860px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+
+  .card { background: #fff; border-radius: 8px; border: 1px solid #e0ddd6; padding: 1.75rem 2rem; margin-bottom: 1.5rem; }
+  .card-title { font-size: 17px; font-weight: 600; margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid #e8e6e0; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 13px; font-weight: 500; color: #555; }
+  .field input, .field select, .field textarea {
+    font-family: inherit; font-size: 14px; padding: 8px 10px;
+    border: 1px solid #d0cdc5; border-radius: 5px; background: #fafaf8;
+    color: #1a1a1a; outline: none; transition: border-color .15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: #b5000e; background: #fff; }
+  .field textarea { resize: vertical; min-height: 64px; }
+
+  .row { display: grid; gap: 12px; margin-bottom: 12px; }
+  .row.col2 { grid-template-columns: 1fr 1fr; }
+  .row.col3 { grid-template-columns: 1fr 1fr 1fr; }
+  .row.col1 { grid-template-columns: 1fr; }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; font-family: inherit; font-size: 14px; font-weight: 500; border-radius: 5px; border: 1px solid transparent; cursor: pointer; transition: all .15s; }
+  .btn-primary { background: #b5000e; color: #fff; border-color: #b5000e; }
+  .btn-primary:hover { background: #8f000b; }
+  .btn-secondary { background: #fff; color: #333; border-color: #d0cdc5; }
+  .btn-secondary:hover { background: #f5f4f0; }
+  .btn-danger  { background: #fff; color: #b5000e; border-color: #b5000e; font-size: 13px; padding: 5px 10px; }
+  .btn-danger:hover { background: #fff5f5; }
+  .btn-add { background: none; border: 1px dashed #b5000e; color: #b5000e; padding: 7px 14px; font-size: 13px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 8px; }
+  .btn-add:hover { background: #fff5f5; }
+
+  .opera-box { border: 1px solid #e0ddd6; border-radius: 6px; padding: 14px 16px; margin-bottom: 10px; position: relative; background: #fafaf8; }
+  .opera-box-header { font-size: 13px; font-weight: 600; color: #888; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Autocomplete */
+  .autocomplete-wrap { position: relative; }
+  .autocomplete-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 100; background: #fff; border: 1px solid #d0cdc5; border-top: none; border-radius: 0 0 5px 5px; max-height: 220px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+  .autocomplete-item { padding: 8px 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid #f0ede8; }
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover, .autocomplete-item.selected { background: #fff5f5; }
+  .autocomplete-item .inv { color: #aaa; font-size: 12px; margin-left: 6px; }
+  .autocomplete-item .titolo { color: #666; font-size: 12px; display: block; }
+
+  .section-sub { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #aaa; margin-bottom: 8px; margin-top: 4px; }
+
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 1.5rem; }
+  .note-help { font-size: 12px; color: #999; margin-top: 4px; }
+
+  @media (max-width: 600px) {
+    .row.col2, .row.col3 { grid-template-columns: 1fr; }
+    .container { padding: 0 1rem 3rem; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-title">Museo Galleria del Premio Suzzara &nbsp;<span>/ Generatore documenti amministrativi</span></div>
+  {% if session.get('autenticato') %}
+  <form action="/logout" method="get" style="margin:0">
+    <button class="topbar-logout" type="submit">Esci</button>
+  </form>
+  {% endif %}
+</div>
+<div class="container">
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>

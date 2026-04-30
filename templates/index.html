@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Home — Delibere Suzzara{% endblock %}
+{% block content %}
+<div class="card" style="padding: 2rem;">
+  <h1 style="font-size:20px; margin-bottom:.4rem;">Generatore documenti amministrativi</h1>
+  <p style="color:#777; font-size:14px; margin-bottom:2rem;">Seleziona il tipo di documento da generare</p>
+
+  <h2 style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:#999; margin-bottom:.75rem;">Delibere di Giunta</h2>
+  <div style="display:flex; gap:.75rem; flex-wrap:wrap; margin-bottom:1.75rem; align-items:flex-start;">
+    <a href="{{ url_for('prestito') }}" style="display:inline-block; padding:1rem 1.5rem; background:#E30513; color:#fff; border-radius:8px; font-weight:700; font-size:14px; text-decoration:none;">Prestito opere d'arte</a>
+    <span style="display:inline-block; padding:1rem 1.5rem; background:#eee; color:#aaa; border-radius:8px; font-size:14px; cursor:not-allowed;">Acquisizione opere <em style="font-size:12px;">(prossimamente)</em></span>
+    <span style="display:inline-block; padding:1rem 1.5rem; background:#eee; color:#aaa; border-radius:8px; font-size:14px; cursor:not-allowed;">Approvazione Premio <em style="font-size:12px;">(prossimamente)</em></span>
+  </div>
+
+  <h2 style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:#999; margin-bottom:.75rem;">Lettere alla Soprintendenza</h2>
+  <div style="display:flex; gap:.75rem; flex-wrap:wrap; margin-bottom:1.75rem; align-items:flex-start;">
+    <a href="{{ url_for('soprintendenza_prestito') }}" style="display:inline-block; padding:1rem 1.5rem; background:#E30513; color:#fff; border-radius:8px; font-weight:700; font-size:14px; text-decoration:none;">Autorizzazione prestito</a>
+    <span style="display:inline-block; padding:1rem 1.5rem; background:#eee; color:#aaa; border-radius:8px; font-size:14px; cursor:not-allowed;">Trasmissione progetto restauro <em style="font-size:12px;">(prossimamente)</em></span>
+    <span style="display:inline-block; padding:1rem 1.5rem; background:#eee; color:#aaa; border-radius:8px; font-size:14px; cursor:not-allowed;">Inizio / fine lavori <em style="font-size:12px;">(prossimamente)</em></span>
+  </div>
+
+  <h2 style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:#999; margin-bottom:.75rem;">Determinazioni</h2>
+  <div style="display:flex; gap:.75rem; flex-wrap:wrap; margin-bottom:1.75rem; align-items:flex-start;">
+    <a href="{{ url_for('determina_prestito') }}" style="display:inline-block; padding:1rem 1.5rem; background:#E30513; color:#fff; border-radius:8px; font-weight:700; font-size:14px; text-decoration:none;">Prestito opere d'arte</a>
+    <span style="display:inline-block; padding:1rem 1.5rem; background:#eee; color:#aaa; border-radius:8px; font-size:14px; cursor:not-allowed;">Acquisto servizi Premio <em style="font-size:12px;">(prossimamente)</em></span>
+  </div>
+
+  <div style="border-top: 1px solid #eee; padding-top: 1.25rem; margin-top: .5rem;">
+    <a href="{{ url_for('impostazioni') }}" style="display:inline-block; padding:.7rem 1.25rem; background:#f5f5f5; color:#555; border-radius:8px; font-size:13px; text-decoration:none; border: 1px solid #ddd;">⚙ Impostazioni — variabili periodiche</a>
+  </div>
+</div>
+{% endblock %}
